@@ -162,8 +162,18 @@ window.__ModuleLoader__.load({
       widthSyncHint: '插件启动后立即读取一次，此后每 30 分钟重新测量，用来调整文字显示宽度。',
       adaptiveWrapLabel: '自适应换行',
       adaptiveWrapHint: '若换行后末行只剩 1–2 个字符，则在前一行提前 2 个字符换行；若时间处被截断，则提前到「还有」后换行，让时间独立一行。',
+      themeTitle: '主题配色',
+      themeHint: '让文字和内置图标随应用的浅色/深色主题使用不同颜色。',
+      themeAwareLabel: '跟随应用主题调整颜色',
+      themeAwareHint: '开启后，深色主题使用下方颜色；浅色主题沿用高峰/低峰颜色。',
+      darkHighColor: '深色主题 · 高峰颜色',
+      darkLowColor: '深色主题 · 低峰颜色',
+      lightColorsNote: '浅色主题使用上方「外观」中的高峰/低峰颜色。',
+      svgTintLabel: '自定义 SVG 跟随文字颜色',
+      svgTintHint: '开启后自定义 SVG 以单色渲染，颜色跟随当前文字和主题；原图标颜色会被替换。',
+      svgTintWarning: '单色渲染会丢失 SVG 自带颜色。',
       iconsTitle: '自定义图标',
-      iconsHint: '可选：为高峰、低峰分别导入 SVG。自定义图标按文件自身颜色渲染；徽标文字仍使用设置颜色。',
+      iconsHint: '可选：为高峰、低峰分别导入 SVG。默认保留图标原色，可在「主题配色」中开启跟随文字颜色。',
       highIcon: '高峰图标',
       lowIcon: '低峰图标',
       importSvg: '导入 SVG',
@@ -324,8 +334,18 @@ window.__ModuleLoader__.load({
       widthSyncHint: 'Measures once at startup, then every 30 minutes, and uses the width to adjust the text area.',
       adaptiveWrapLabel: 'Adaptive wrapping',
       adaptiveWrapHint: 'Break 2 characters earlier when the last line would have only 1–2 characters; if the duration would be split, start it on its own line after “还有”.',
+      themeTitle: 'Theme colors',
+      themeHint: 'Use different text and built-in icon colors in the light and dark app themes.',
+      themeAwareLabel: 'Use theme-specific colors',
+      themeAwareHint: 'When enabled, the dark theme uses the colors below; the light theme keeps the peak/off-peak colors above.',
+      darkHighColor: 'Dark theme · peak color',
+      darkLowColor: 'Dark theme · off-peak color',
+      lightColorsNote: 'The light theme uses the peak/off-peak colors in Appearance above.',
+      svgTintLabel: 'Tint custom SVGs with the text color',
+      svgTintHint: 'Renders custom SVGs as a single-color mask that follows the current text and theme. Original icon colors are replaced.',
+      svgTintWarning: 'Tinting discards the SVG’s own colors.',
       iconsTitle: 'Custom icons',
-      iconsHint: 'Optional: import separate SVGs for peak and off-peak. Custom icons keep their own colors; badge text still follows the color setting.',
+      iconsHint: 'Optional: import separate SVGs for peak and off-peak. Icons keep their own colors by default; enable the tint option under Theme colors to recolor them.',
       highIcon: 'Peak icon',
       lowIcon: 'Off-peak icon',
       importSvg: 'Import SVG',
@@ -337,7 +357,7 @@ window.__ModuleLoader__.load({
       svgSpecViewBox: 'The root element must include a viewBox; 0 0 16 16 or 0 0 24 24 is recommended.',
       svgSpecShapes: 'Use static shapes only: path, circle, rect, line, polyline, polygon, ellipse, g, defs, gradient.',
       svgSpecForbidden: 'No script, event attributes, foreignObject, image, use, a, style, external href, or javascript: references.',
-      svgSpecColor: 'Custom SVGs keep their own colors. The built-in icon color setting does not apply to them; text color still does.',
+      svgSpecColor: 'Custom SVGs keep their own colors by default. Enable “Tint custom SVGs with the text color” under Theme colors to recolor them.',
       cancel: 'Cancel',
       continueImport: 'Continue',
       svgEmpty: 'the file is empty',
@@ -372,6 +392,7 @@ window.__ModuleLoader__.load({
 @keyframes lt-hover-in{from{opacity:.55}to{opacity:1}}
 .lt-badge:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px;border-radius:999px}
 .lt-badge__icon{display:block;flex:none}
+.lt-badge__masked-icon{display:block;flex:none;background-color:currentColor}
 .lt-badge__icon-wrap{position:relative;display:flex;align-items:center;justify-content:center;flex:none}
 .lt-update-dot{position:absolute;top:-3px;left:-3px;width:6px;height:6px;border-radius:50%;background:var(--dsw-alias-state-error-primary);box-shadow:0 0 0 1px var(--dsw-alias-bg-base);pointer-events:none}
 .lt-page{box-sizing:border-box;width:100%;max-width:760px;margin:0 auto;padding:4px 0 28px;display:flex;flex-direction:column;gap:14px;color:var(--dsw-alias-label-primary)}
@@ -383,6 +404,9 @@ window.__ModuleLoader__.load({
 .lt-card__title{margin:0;font-size:14px;font-weight:600}
 .lt-card__hint{margin:0;font-size:12px;line-height:1.55;color:var(--dsw-alias-label-secondary)}
 .lt-card__body{display:flex;flex-direction:column;gap:12px}
+.lt-theme-colors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.lt-theme-color{display:flex;flex-direction:column;gap:8px;padding:12px;border:1px solid var(--dsw-alias-border-l1);border-radius:9px;background:var(--dsw-alias-bg-base)}
+.lt-divider{height:1px;background:var(--dsw-alias-border-l1);margin:2px 0}
 .lt-status{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .lt-status__main{display:flex;align-items:center;gap:12px;min-width:0}
 .lt-status__icon{display:flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:10px;background:var(--dsw-alias-bg-layer-2);flex:none}
@@ -480,7 +504,7 @@ window.__ModuleLoader__.load({
 .lt-icon-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--dsw-alias-border-l1)}
 .lt-icon-row:first-child{border-top:0;padding-top:0}
 .lt-icon-preview{display:flex;align-items:center;justify-content:center;width:38px;height:38px;flex:none;border:1px solid var(--dsw-alias-border-l1);border-radius:9px;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary)}
-.lt-icon-preview img{display:block;width:22px;height:22px;object-fit:contain}
+.lt-icon-preview img,.lt-icon-preview__icon{display:block;width:22px;height:22px;flex:none;object-fit:contain}
 .lt-icon-row__meta{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
 .lt-icon-row__title{font-size:12px;font-weight:550}
 .lt-icon-row__hint{font-size:11px;line-height:1.4;color:var(--dsw-alias-label-secondary)}
@@ -516,7 +540,7 @@ window.__ModuleLoader__.load({
 .lt-update-panel__status{font-size:12px;line-height:1.5;color:var(--dsw-alias-label-secondary)}
 .lt-update-panel__status--error{color:var(--dsw-alias-label-secondary);opacity:.9}
 .lt-update-panel__actions{display:flex;gap:8px;flex-wrap:wrap}
-@media (max-width:560px){.lt-grid,.lt-update-modes{grid-template-columns:1fr}.lt-card{padding:14px}.lt-page{padding-bottom:20px}.lt-interval__actions{margin-inline-start:0}.lt-footer{width:100%;bottom:8px;border-radius:14px;padding:9px 11px 9px 14px}}
+@media (max-width:560px){.lt-grid,.lt-update-modes,.lt-theme-colors{grid-template-columns:1fr}.lt-card{padding:14px}.lt-page{padding-bottom:20px}.lt-interval__actions{margin-inline-start:0}.lt-footer{width:100%;bottom:8px;border-radius:14px;padding:9px 11px 9px 14px}}
 @media (prefers-reduced-motion:reduce){.lt-loading__dot{animation:none}.lt-switch::after{transition:none}.lt-badge--titlebar,.lt-badge__text{transition:none}.lt-badge--sidebar{transition:none}.lt-badge--hovered .lt-badge__text{animation:none}}
 `
 
@@ -559,8 +583,15 @@ window.__ModuleLoader__.load({
       return color === '#000000' || color === '#ffffff'
     }
 
-    function displayColor(config, peak) {
-      const selected = normalizeHex(peak ? config.highColor : config.lowColor) ?? '#000000'
+    function resolveToneColor(config, peak, scheme = 'light') {
+      const light = normalizeHex(peak ? config.highColor : config.lowColor) ?? '#000000'
+      if (config.themeAwareColors !== true || scheme !== 'dark') return light
+      const dark = normalizeHex(peak ? config.highColorDark : config.lowColorDark)
+      return dark ?? light
+    }
+
+    function displayColor(config, peak, scheme = 'light') {
+      const selected = resolveToneColor(config, peak, scheme)
       const auto = peak ? config.highAutoTheme : config.lowAutoTheme
       if (auto && isBlackWhite(selected)) return 'var(--dsw-alias-label-primary)'
       return selected
@@ -792,6 +823,10 @@ window.__ModuleLoader__.load({
         lowText: snapshot.config.lowText,
         highColor: snapshot.config.highColor,
         lowColor: snapshot.config.lowColor,
+        themeAwareColors: snapshot.config.themeAwareColors ?? false,
+        highColorDark: snapshot.config.highColorDark ?? '#f87171',
+        lowColorDark: snapshot.config.lowColorDark ?? '#4ade80',
+        customSvgTint: snapshot.config.customSvgTint ?? false,
         highAutoTheme: snapshot.config.highAutoTheme,
         lowAutoTheme: snapshot.config.lowAutoTheme,
         scheduleSource: snapshot.config.scheduleSource,
@@ -819,6 +854,10 @@ window.__ModuleLoader__.load({
         lowText: draft.lowText,
         highColor: draft.highColor,
         lowColor: draft.lowColor,
+        themeAwareColors: draft.themeAwareColors,
+        highColorDark: draft.highColorDark,
+        lowColorDark: draft.lowColorDark,
+        customSvgTint: draft.customSvgTint,
         highAutoTheme: draft.highAutoTheme,
         lowAutoTheme: draft.lowAutoTheme,
         scheduleSource: draft.scheduleSource,
@@ -965,6 +1004,27 @@ window.__ModuleLoader__.load({
       return api.t
     }
 
+    function useColorScheme(api) {
+      const read = () => {
+        try {
+          const snapshot = api.ctx.get('theme')?.getTheme?.()
+          return snapshot?.active?.colorScheme === 'dark' ? 'dark' : 'light'
+        } catch {
+          return 'light'
+        }
+      }
+      const [scheme, setScheme] = React.useState(read)
+      React.useEffect(() => {
+        setScheme(read())
+        if (typeof api.ctx.on !== 'function') return undefined
+        const dispose = api.ctx.on('theme/change', snapshot => {
+          setScheme(snapshot?.active?.colorScheme === 'dark' ? 'dark' : 'light')
+        })
+        return typeof dispose === 'function' ? dispose : undefined
+      }, [api])
+      return scheme
+    }
+
     function useClock(interval = 15000) {
       const [now, setNow] = React.useState(() => Date.now())
       React.useEffect(() => {
@@ -1071,6 +1131,25 @@ window.__ModuleLoader__.load({
     function badgeIcon(config, peak, className = 'lt-badge__icon lt-badge__custom-icon', size = 14) {
       const source = customIconSource(config, peak)
       if (source === null) return h(TrendIcon, { up: peak, size })
+      if (config.customSvgTint === true) {
+        const mask = `url("${source}")`
+        return h('span', {
+          className: `${className} lt-badge__masked-icon`,
+          'aria-hidden': 'true',
+          style: {
+            width: `${size}px`,
+            height: `${size}px`,
+            WebkitMaskImage: mask,
+            maskImage: mask,
+            WebkitMaskSize: 'contain',
+            maskSize: 'contain',
+            WebkitMaskRepeat: 'no-repeat',
+            maskRepeat: 'no-repeat',
+            WebkitMaskPosition: 'center',
+            maskPosition: 'center',
+          },
+        })
+      }
       return h('img', {
         className,
         src: source,
@@ -1084,6 +1163,7 @@ window.__ModuleLoader__.load({
       const storeState = useStore(api.store)
       const t = useT(api)
       const nowMs = useClock(15000)
+      const scheme = useColorScheme(api)
       const [hovered, setHovered] = React.useState(false)
       const [showCountdown, setShowCountdown] = React.useState(false)
       const [targetWidth, setTargetWidth] = React.useState(null)
@@ -1170,7 +1250,7 @@ window.__ModuleLoader__.load({
       const sidebarTextWidth = variant === 'sidebar' && sidebarWidth > 0
         ? Math.max(48, sidebarWidth - 42)
         : null
-      const color = displayColor(snapshot.config, peak)
+      const color = displayColor(snapshot.config, peak, scheme)
       const aria = t(peak ? 'ariaPeak' : 'ariaLow', { text: baseText || fallbackText })
       const wrap = variant === 'sidebar' && (hovered || showCountdown) && !rail
       const adaptiveLines = wrap
@@ -1664,10 +1744,11 @@ window.__ModuleLoader__.load({
       }), h('circle', { cx: 5, cy: 19.5, r: 1.3, fill: 'currentColor' }))
     }
 
-    function ToneEditor({ tone, t, draft, update }) {
+    function ToneEditor({ tone, t, draft, update, scheme }) {
       const isPeak = tone === 'high'
       const text = isPeak ? draft.highText : draft.lowText
       const color = normalizeHex(isPeak ? draft.highColor : draft.lowColor) ?? '#000000'
+      const darkColor = normalizeHex(isPeak ? draft.highColorDark : draft.lowColorDark) ?? color
       const auto = isPeak ? draft.highAutoTheme : draft.lowAutoTheme
       const label = isPeak ? t('highTextLabel') : t('lowTextLabel')
       const colorLabel = isPeak ? t('highColorLabel') : t('lowColorLabel')
@@ -1675,9 +1756,12 @@ window.__ModuleLoader__.load({
       const previewColor = displayColor({
         highColor: draft.highColor,
         lowColor: draft.lowColor,
+        highColorDark: draft.highColorDark,
+        lowColorDark: draft.lowColorDark,
+        themeAwareColors: draft.themeAwareColors,
         highAutoTheme: draft.highAutoTheme,
         lowAutoTheme: draft.lowAutoTheme,
-      }, isPeak)
+      }, isPeak, scheme)
       const setText = value => update(isPeak ? { highText: value } : { lowText: value })
       const setColor = value => update(isPeak ? { highColor: value } : { lowColor: value })
       const setAuto = value => update(isPeak ? { highAutoTheme: value } : { lowAutoTheme: value })
@@ -1718,7 +1802,7 @@ window.__ModuleLoader__.load({
               }),
               h('span', null, t('customColor'))),
             h('span', { className: 'lt-color-hex' }, color))),
-        isBlackWhite(color)
+        (isBlackWhite(color) || (draft.themeAwareColors === true && isBlackWhite(darkColor)))
           ? h('div', { className: 'lt-switch-row' },
               h('div', { className: 'lt-switch-copy' },
                 h('span', { className: 'lt-switch-label' }, t('autoTheme')),
@@ -1749,10 +1833,36 @@ window.__ModuleLoader__.load({
         }))
     }
 
+    function ThemeColorPicker({ label, value, onChange, t }) {
+      const color = normalizeHex(value) ?? '#000000'
+      return h('div', { className: 'lt-theme-color' },
+        h('span', { className: 'lt-field__label' }, label),
+        h('div', { className: 'lt-colors' },
+          PRESET_COLORS.map(preset => h('button', {
+            key: preset,
+            type: 'button',
+            className: 'lt-swatch',
+            style: { background: preset },
+            'aria-label': `${label} ${preset}`,
+            'aria-pressed': color === preset,
+            onClick: () => onChange(preset),
+          })),
+          h('label', { className: 'lt-color-input', title: t('customColor') },
+            h('input', {
+              type: 'color',
+              value: color,
+              'aria-label': t('customColor'),
+              onChange: event => onChange(event.target.value),
+            }),
+            h('span', null, t('customColor'))),
+          h('span', { className: 'lt-color-hex' }, color)))
+    }
+
     function SettingsPage({ api }) {
       const storeState = useStore(api.store)
       const t = useT(api)
       const nowMs = useClock(15000)
+      const scheme = useColorScheme(api)
       const [draft, setDraft] = React.useState(null)
       const [saving, setSaving] = React.useState(false)
       const [syncing, setSyncing] = React.useState(false)
@@ -1881,7 +1991,7 @@ window.__ModuleLoader__.load({
         : officialSchedule
       const invalid = !validateSchedule(draft.manualSchedule)
       const dirty = draftSignature(draft) !== draftSignature(makeDraft(snapshot))
-      const statusColor = displayColor(draft, peak)
+      const statusColor = displayColor(draft, peak, scheme)
       const statusText = peak ? draft.highText : draft.lowText
       const official = snapshot.official
       const locale = api.ctx.locale.getLocale()
@@ -1921,6 +2031,10 @@ window.__ModuleLoader__.load({
           lowText: source.lowText,
           highColor: source.highColor,
           lowColor: source.lowColor,
+          themeAwareColors: source.themeAwareColors,
+          highColorDark: source.highColorDark,
+          lowColorDark: source.lowColorDark,
+          customSvgTint: source.customSvgTint,
           highAutoTheme: source.highAutoTheme,
           lowAutoTheme: source.lowAutoTheme,
           scheduleSource: source.scheduleSource,
@@ -2232,8 +2346,47 @@ window.__ModuleLoader__.load({
                 h('h3', { className: 'lt-card__title' }, t('appearanceTitle')),
                 h('p', { className: 'lt-card__hint' }, t('appearanceHint')))),
             h('div', { className: 'lt-card__body' },
-              h(ToneEditor, { tone: 'high', t, draft, update }),
-              h(ToneEditor, { tone: 'low', t, draft, update }))),
+              h(ToneEditor, { tone: 'high', t, draft, update, scheme }),
+              h(ToneEditor, { tone: 'low', t, draft, update, scheme }))),
+
+          h('section', { className: 'lt-card' },
+            h('div', { className: 'lt-card__head' },
+              h('div', null,
+                h('h3', { className: 'lt-card__title' }, t('themeTitle')),
+                h('p', { className: 'lt-card__hint' }, t('themeHint')))),
+            h('div', { className: 'lt-card__body' },
+              h(ToggleRow, {
+                label: t('themeAwareLabel'),
+                hint: t('themeAwareHint'),
+                checked: draft.themeAwareColors,
+                onChange: value => update({ themeAwareColors: value }),
+              }),
+              draft.themeAwareColors
+                ? h('div', { className: 'lt-theme-colors' },
+                    h(ThemeColorPicker, {
+                      label: t('darkHighColor'),
+                      value: draft.highColorDark,
+                      onChange: value => update({ highColorDark: value }),
+                      t,
+                    }),
+                    h(ThemeColorPicker, {
+                      label: t('darkLowColor'),
+                      value: draft.lowColorDark,
+                      onChange: value => update({ lowColorDark: value }),
+                      t,
+                    }))
+                : null,
+              h('div', { className: 'lt-note' }, t('lightColorsNote')),
+              h('div', { className: 'lt-divider' }),
+              h(ToggleRow, {
+                label: t('svgTintLabel'),
+                hint: t('svgTintHint'),
+                checked: draft.customSvgTint,
+                onChange: value => update({ customSvgTint: value }),
+              }),
+              draft.customSvgTint
+                ? h('div', { className: 'lt-note' }, t('svgTintWarning'))
+                : null)),
 
           h('section', { className: 'lt-card' },
             h('div', { className: 'lt-card__head' },
@@ -2245,13 +2398,15 @@ window.__ModuleLoader__.load({
                 ? h('div', { className: 'lt-error-text', role: 'alert' }, uploadError)
                 : null,
               h('div', { className: 'lt-icon-row' },
-                h('span', { className: 'lt-icon-preview' },
-                  draft.highIconSvg
-                    ? h('img', { src: svgDataUrl(draft.highIconSvg), alt: '' })
-                    : h(TrendIcon, { up: true, size: 18 })),
+                h('span', {
+                  className: 'lt-icon-preview',
+                  style: { color: displayColor(draft, true, scheme) },
+                }, badgeIcon(draft, true, 'lt-icon-preview__icon', 22)),
                 h('div', { className: 'lt-icon-row__meta' },
                   h('span', { className: 'lt-icon-row__title' }, t('highIcon')),
-                  h('span', { className: 'lt-icon-row__hint' }, draft.highIconSvg ? t('svgSpecColor') : t('iconsHint'))),
+                  h('span', { className: 'lt-icon-row__hint' }, draft.highIconSvg
+                    ? (draft.customSvgTint ? t('svgTintWarning') : t('svgSpecColor'))
+                    : t('iconsHint'))),
                 h('div', { className: 'lt-icon-row__actions' },
                   h('button', {
                     type: 'button',
@@ -2266,13 +2421,15 @@ window.__ModuleLoader__.load({
                       }, t('removeIcon'))
                     : null)),
               h('div', { className: 'lt-icon-row' },
-                h('span', { className: 'lt-icon-preview' },
-                  draft.lowIconSvg
-                    ? h('img', { src: svgDataUrl(draft.lowIconSvg), alt: '' })
-                    : h(TrendIcon, { up: false, size: 18 })),
+                h('span', {
+                  className: 'lt-icon-preview',
+                  style: { color: displayColor(draft, false, scheme) },
+                }, badgeIcon(draft, false, 'lt-icon-preview__icon', 22)),
                 h('div', { className: 'lt-icon-row__meta' },
                   h('span', { className: 'lt-icon-row__title' }, t('lowIcon')),
-                  h('span', { className: 'lt-icon-row__hint' }, draft.lowIconSvg ? t('svgSpecColor') : t('iconsHint'))),
+                  h('span', { className: 'lt-icon-row__hint' }, draft.lowIconSvg
+                    ? (draft.customSvgTint ? t('svgTintWarning') : t('svgSpecColor'))
+                    : t('iconsHint'))),
                 h('div', { className: 'lt-icon-row__actions' },
                   h('button', {
                     type: 'button',
