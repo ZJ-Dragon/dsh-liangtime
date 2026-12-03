@@ -9,7 +9,7 @@
 - 高峰/低峰文字、颜色分别可配；默认高峰绿、低峰红，默认文字为「梁文峰时间」和「梁文谷时间」。
 - 颜色可选黑、白、绿、红、黄、蓝、紫、橙，也可通过系统调色盘自定义。
 - 选择黑色或白色时出现「跟随应用主题自动切换」开关，默认开启。
-- 主题配色：可开启跟随应用浅色/深色主题，为深色主题单独设置高峰与低峰颜色；文字和内置 SVG 会随主题切换。
+- 主题配色：可开启跟随应用浅色/深色主题，分别设置浅色与深色主题的高峰/低峰颜色；文字和内置 SVG 会随主题切换。
 - 自定义 SVG 可选择「跟随文字颜色」单色渲染，颜色随主题和峰谷变化；开启后会替换 SVG 原有配色。
 - 显示位置可选：侧边栏用户名按钮上方，或会话标题栏右侧。
 - 设置页「梁辰」提供 24 小时时间仪表盘、官方同步状态、手动峰谷时段、生效日期和今日临时覆盖。
@@ -42,7 +42,7 @@
 - Chinese public holidays sync automatically from the gov.cn holiday notices. A manual calendar is available for failed syncs and non-China users; in auto mode manual dates are additive, in manual mode only manual dates apply.
 - Import separate custom SVGs for peak and off-peak from Settings. The confirmation dialog lists the rules before the system file picker opens. Custom SVGs keep their own colors; badge text still follows the color setting.
 - Black/white colors offer a secondary "follow app theme" switch, on by default.
-- Theme colors: optionally use different peak/off-peak text and icon colors in light and dark app themes.
+- Theme colors: optionally set separate peak/off-peak text and icon colors for light and dark app themes.
 - Custom SVGs can be rendered as a single-color mask that follows the text/theme color; this replaces their original palette.
 - Manual intervals, active weekdays, and a one-day peak/off-peak override are available on the time dashboard.
 - Sidebar width sync reads the sidebar once at startup and every 30 minutes, then adjusts the text area; it can be disabled in Settings. Sidebar expansion pre-lays fixed lines and animates width and height together, so wrapping cannot change mid-animation.

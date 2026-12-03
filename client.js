@@ -165,10 +165,12 @@ window.__ModuleLoader__.load({
       themeTitle: '主题配色',
       themeHint: '让文字和内置图标随应用的浅色/深色主题使用不同颜色。',
       themeAwareLabel: '跟随应用主题调整颜色',
-      themeAwareHint: '开启后，深色主题使用下方颜色；浅色主题沿用高峰/低峰颜色。',
+      themeAwareHint: '开启后，可分别设置浅色和深色主题的高峰/低峰颜色。',
+      lightHighColor: '浅色主题 · 高峰颜色',
+      lightLowColor: '浅色主题 · 低峰颜色',
       darkHighColor: '深色主题 · 高峰颜色',
       darkLowColor: '深色主题 · 低峰颜色',
-      lightColorsNote: '浅色主题使用上方「外观」中的高峰/低峰颜色。',
+      lightColorsNote: '浅色主题与「外观」中的高峰/低峰颜色一致；开启主题配色后，颜色选择统一显示在本卡片。',
       svgTintLabel: '自定义 SVG 跟随文字颜色',
       svgTintHint: '开启后自定义 SVG 以单色渲染，颜色跟随当前文字和主题；原图标颜色会被替换。',
       svgTintWarning: '单色渲染会丢失 SVG 自带颜色。',
@@ -337,10 +339,12 @@ window.__ModuleLoader__.load({
       themeTitle: 'Theme colors',
       themeHint: 'Use different text and built-in icon colors in the light and dark app themes.',
       themeAwareLabel: 'Use theme-specific colors',
-      themeAwareHint: 'When enabled, the dark theme uses the colors below; the light theme keeps the peak/off-peak colors above.',
+      themeAwareHint: 'When enabled, set separate peak/off-peak colors for the light and dark themes.',
+      lightHighColor: 'Light theme · peak color',
+      lightLowColor: 'Light theme · off-peak color',
       darkHighColor: 'Dark theme · peak color',
       darkLowColor: 'Dark theme · off-peak color',
-      lightColorsNote: 'The light theme uses the peak/off-peak colors in Appearance above.',
+      lightColorsNote: 'Light-theme colors match the peak/off-peak colors in Appearance; with theme colors enabled, all color controls live in this card.',
       svgTintLabel: 'Tint custom SVGs with the text color',
       svgTintHint: 'Renders custom SVGs as a single-color mask that follows the current text and theme. Original icon colors are replaced.',
       svgTintWarning: 'Tinting discards the SVG’s own colors.',
@@ -1744,7 +1748,7 @@ window.__ModuleLoader__.load({
       }), h('circle', { cx: 5, cy: 19.5, r: 1.3, fill: 'currentColor' }))
     }
 
-    function ToneEditor({ tone, t, draft, update, scheme }) {
+    function ToneEditor({ tone, t, draft, update, scheme, hideColor = false }) {
       const isPeak = tone === 'high'
       const text = isPeak ? draft.highText : draft.lowText
       const color = normalizeHex(isPeak ? draft.highColor : draft.lowColor) ?? '#000000'
@@ -1781,27 +1785,29 @@ window.__ModuleLoader__.load({
             placeholder: t('textPlaceholder'),
             onChange: event => setText(event.target.value),
           })),
-        h('div', { className: 'lt-field' },
-          h('span', { className: 'lt-field__label' }, colorLabel),
-          h('div', { className: 'lt-colors' },
-            PRESET_COLORS.map(preset => h('button', {
-              key: `${tone}-${preset}`,
-              type: 'button',
-              className: 'lt-swatch',
-              style: { background: preset },
-              'aria-label': `${colorLabel} ${preset}`,
-              'aria-pressed': color === preset,
-              onClick: () => setColor(preset),
-            })),
-            h('label', { className: 'lt-color-input', title: t('customColor') },
-              h('input', {
-                type: 'color',
-                value: color,
-                'aria-label': t('customColor'),
-                onChange: event => setColor(event.target.value),
-              }),
-              h('span', null, t('customColor'))),
-            h('span', { className: 'lt-color-hex' }, color))),
+        hideColor
+          ? null
+          : h('div', { className: 'lt-field' },
+              h('span', { className: 'lt-field__label' }, colorLabel),
+              h('div', { className: 'lt-colors' },
+                PRESET_COLORS.map(preset => h('button', {
+                  key: `${tone}-${preset}`,
+                  type: 'button',
+                  className: 'lt-swatch',
+                  style: { background: preset },
+                  'aria-label': `${colorLabel} ${preset}`,
+                  'aria-pressed': color === preset,
+                  onClick: () => setColor(preset),
+                })),
+                h('label', { className: 'lt-color-input', title: t('customColor') },
+                  h('input', {
+                    type: 'color',
+                    value: color,
+                    'aria-label': t('customColor'),
+                    onChange: event => setColor(event.target.value),
+                  }),
+                  h('span', null, t('customColor'))),
+                h('span', { className: 'lt-color-hex' }, color))),
         (isBlackWhite(color) || (draft.themeAwareColors === true && isBlackWhite(darkColor)))
           ? h('div', { className: 'lt-switch-row' },
               h('div', { className: 'lt-switch-copy' },
@@ -2346,8 +2352,8 @@ window.__ModuleLoader__.load({
                 h('h3', { className: 'lt-card__title' }, t('appearanceTitle')),
                 h('p', { className: 'lt-card__hint' }, t('appearanceHint')))),
             h('div', { className: 'lt-card__body' },
-              h(ToneEditor, { tone: 'high', t, draft, update, scheme }),
-              h(ToneEditor, { tone: 'low', t, draft, update, scheme }))),
+              h(ToneEditor, { tone: 'high', t, draft, update, scheme, hideColor: draft.themeAwareColors }),
+              h(ToneEditor, { tone: 'low', t, draft, update, scheme, hideColor: draft.themeAwareColors }))),
 
           h('section', { className: 'lt-card' },
             h('div', { className: 'lt-card__head' },
@@ -2363,6 +2369,18 @@ window.__ModuleLoader__.load({
               }),
               draft.themeAwareColors
                 ? h('div', { className: 'lt-theme-colors' },
+                    h(ThemeColorPicker, {
+                      label: t('lightHighColor'),
+                      value: draft.highColor,
+                      onChange: value => update({ highColor: value }),
+                      t,
+                    }),
+                    h(ThemeColorPicker, {
+                      label: t('lightLowColor'),
+                      value: draft.lowColor,
+                      onChange: value => update({ lowColor: value }),
+                      t,
+                    }),
                     h(ThemeColorPicker, {
                       label: t('darkHighColor'),
                       value: draft.highColorDark,
