@@ -11,6 +11,7 @@
 - 选择黑色或白色时出现「跟随应用主题自动切换」开关，默认开启。
 - 主题配色：可开启跟随应用浅色/深色主题，分别设置浅色与深色主题的高峰/低峰颜色；文字和内置 SVG 会随主题切换。
 - 自定义 SVG 可选择「跟随文字颜色」单色渲染，颜色随主题和峰谷变化；开启后会替换 SVG 原有配色。
+- 雷霆大字：峰谷切换时全屏显示自定义大字，默认「梁文峰来袭」/「梁文谷回归」，两段文本可改；3 秒后自动消失，点击任意处可提前关闭。文字自动换行，颜色随应用主题取白/黑，描边使用主题强调色渐变；默认关闭。
 - 显示位置可选：侧边栏用户名按钮上方，或会话标题栏右侧。
 - 设置页「梁辰」提供 24 小时时间仪表盘、官方同步状态、手动峰谷时段、生效日期和今日临时覆盖。
 - 侧边栏宽度同步：启动时读取一次，此后每 30 分钟重新读取并调整文字显示宽度；可在设置中关闭。
@@ -44,6 +45,7 @@
 - Black/white colors offer a secondary "follow app theme" switch, on by default.
 - Theme colors: optionally set separate peak/off-peak text and icon colors for light and dark app themes.
 - Custom SVGs can be rendered as a single-color mask that follows the text/theme color; this replaces their original palette.
+- Thunder headline: optionally announce each peak/off-peak switch with a full-screen custom headline (defaults: 梁文峰来袭 / 梁文谷回归). It holds for 3 seconds, dismisses on click, wraps automatically, uses white/black by theme, and paints a gradient stroke with the theme accent. Off by default.
 - Manual intervals, active weekdays, and a one-day peak/off-peak override are available on the time dashboard.
 - Sidebar width sync reads the sidebar once at startup and every 30 minutes, then adjusts the text area; it can be disabled in Settings. Sidebar expansion pre-lays fixed lines and animates width and height together, so wrapping cannot change mid-animation.
 - Adaptive wrapping estimates the last line and breaks 2 characters earlier on the previous line when only 1–2 characters would remain. If a break would split the countdown duration, the duration starts on its own line after “还有”; it can be disabled in Settings.

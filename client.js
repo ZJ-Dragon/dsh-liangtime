@@ -10,6 +10,7 @@ window.__ModuleLoader__.load({
   id: 'dsh-liangtime',
   factory(require) {
     const React = require('react')
+    const { createPortal } = require('react-dom')
     const h = React.createElement
     const NS = 'dsh-liangtime'
     const API_STATE = 'api/liangtime.state'
@@ -17,6 +18,8 @@ window.__ModuleLoader__.load({
     const API_SYNC = 'api/liangtime.sync'
     const API_UPDATE_CHECK = 'api/liangtime.update-check'
     const API_UPDATE_INSTALL = 'api/liangtime.update-install'
+    const THUNDER_PREVIEW_EVENT = 'liangtime:thunder-preview'
+    const THUNDER_MS = 3000
     const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0]
     const PRESET_COLORS = ['#000000', '#ffffff', '#16a34a', '#dc2626', '#eab308', '#2563eb', '#9333ea', '#ea580c']
     const WEEKDAY_INDEX = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 }
@@ -174,6 +177,17 @@ window.__ModuleLoader__.load({
       svgTintLabel: '自定义 SVG 跟随文字颜色',
       svgTintHint: '开启后自定义 SVG 以单色渲染，颜色跟随当前文字和主题；原图标颜色会被替换。',
       svgTintWarning: '单色渲染会丢失 SVG 自带颜色。',
+      thunderTitle: '雷霆大字',
+      thunderHint: '峰谷切换时让全屏大字提醒你。',
+      thunderEnableLabel: '启用雷霆大字',
+      thunderEnableHint: '切换时全屏显示 3 秒；点击任意处可提前关闭。',
+      thunderPeakTextLabel: '切换至高峰文本',
+      thunderLowTextLabel: '切换至低谷文本',
+      thunderTextHint: '留空使用默认值；最多 40 字，自动换行。',
+      thunderStyleHint: '文字颜色自动取当前主题的白/黑，渐变描边使用主题强调色。',
+      thunderPreviewPeak: '预览高峰大字',
+      thunderPreviewLow: '预览低谷大字',
+      thunderKicker: '梁辰 / 峰谷切换',
       iconsTitle: '自定义图标',
       iconsHint: '可选：为高峰、低峰分别导入 SVG。默认保留图标原色，可在「主题配色」中开启跟随文字颜色。',
       highIcon: '高峰图标',
@@ -348,6 +362,17 @@ window.__ModuleLoader__.load({
       svgTintLabel: 'Tint custom SVGs with the text color',
       svgTintHint: 'Renders custom SVGs as a single-color mask that follows the current text and theme. Original icon colors are replaced.',
       svgTintWarning: 'Tinting discards the SVG’s own colors.',
+      thunderTitle: 'Thunder headline',
+      thunderHint: 'Announce every peak/off-peak switch with a full-screen headline.',
+      thunderEnableLabel: 'Enable Thunder headline',
+      thunderEnableHint: 'Shows for 3 seconds on each switch; click anywhere to dismiss early.',
+      thunderPeakTextLabel: 'Text when entering peak',
+      thunderLowTextLabel: 'Text when entering off-peak',
+      thunderTextHint: 'Leave blank for the default; up to 40 characters, wrapped automatically.',
+      thunderStyleHint: 'Text is white or black for the active theme; the gradient stroke uses the theme accent.',
+      thunderPreviewPeak: 'Preview peak headline',
+      thunderPreviewLow: 'Preview off-peak headline',
+      thunderKicker: 'LIANGCHEN / PRICE SHIFT',
       iconsTitle: 'Custom icons',
       iconsHint: 'Optional: import separate SVGs for peak and off-peak. Icons keep their own colors by default; enable the tint option under Theme colors to recolor them.',
       highIcon: 'Peak icon',
@@ -538,12 +563,25 @@ window.__ModuleLoader__.load({
 .lt-dialog__list{margin:0 0 18px;padding-inline-start:18px;display:flex;flex-direction:column;gap:7px;font-size:12px;line-height:1.55;color:var(--dsw-alias-label-secondary)}
 .lt-dialog__actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
 .lt-update-modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.lt-thunder-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .lt-update-panel{display:flex;flex-direction:column;gap:10px;margin-top:12px;padding:12px;border:1px solid var(--dsw-alias-border-l1);border-radius:9px;background:var(--dsw-alias-bg-base)}
 .lt-update-panel__row{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .lt-update-panel__versions{display:flex;flex-direction:column;gap:3px;min-width:0;font-size:12px;line-height:1.5;color:var(--dsw-alias-label-secondary)}
 .lt-update-panel__status{font-size:12px;line-height:1.5;color:var(--dsw-alias-label-secondary)}
 .lt-update-panel__status--error{color:var(--dsw-alias-label-secondary);opacity:.9}
 .lt-update-panel__actions{display:flex;gap:8px;flex-wrap:wrap}
+
+.lt-thunder{position:fixed;inset:0;z-index:2147482000;display:flex;align-items:center;justify-content:center;overflow:hidden;pointer-events:none;isolation:isolate;animation:lt-thunder-plate 3s linear both}
+.lt-thunder[data-scheme="dark"]{background:radial-gradient(circle at 50% 45%,rgba(3,6,14,.68),rgba(3,6,14,.92));color:#fff}
+.lt-thunder[data-scheme="light"]{background:radial-gradient(circle at 50% 45%,rgba(255,255,255,.78),rgba(245,247,253,.94));color:#000}
+.lt-thunder__svg{position:absolute;inset:0;width:100%;height:100%}
+.lt-thunder__word{font-family:"Arial Black",Arial,"PingFang SC","Microsoft YaHei",sans-serif;font-weight:900;line-height:1}
+.lt-thunder__words{transform-box:fill-box;transform-origin:center;animation:lt-thunder-slam 3s cubic-bezier(.16,1,.3,1) both}
+.lt-thunder__kicker,.lt-thunder__caption{font-family:"SF Mono","Menlo",monospace;text-transform:uppercase;animation:lt-thunder-caption 3s ease-out both}
+@keyframes lt-thunder-slam{0%{opacity:0;transform:scale(2.2)}7%{opacity:1;transform:scale(.94)}12%,80%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.06)}}
+@keyframes lt-thunder-plate{0%{opacity:0}5%,80%{opacity:1}100%{opacity:0}}
+@keyframes lt-thunder-caption{0%{opacity:0}10%,80%{opacity:.7}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.lt-thunder,.lt-thunder__words,.lt-thunder__kicker,.lt-thunder__caption{animation:none}}
 @media (max-width:560px){.lt-grid,.lt-update-modes,.lt-theme-colors{grid-template-columns:1fr}.lt-card{padding:14px}.lt-page{padding-bottom:20px}.lt-interval__actions{margin-inline-start:0}.lt-footer{width:100%;bottom:8px;border-radius:14px;padding:9px 11px 9px 14px}}
 @media (prefers-reduced-motion:reduce){.lt-loading__dot{animation:none}.lt-switch::after{transition:none}.lt-badge--titlebar,.lt-badge__text{transition:none}.lt-badge--sidebar{transition:none}.lt-badge--hovered .lt-badge__text{animation:none}}
 `
@@ -831,6 +869,9 @@ window.__ModuleLoader__.load({
         highColorDark: snapshot.config.highColorDark ?? '#f87171',
         lowColorDark: snapshot.config.lowColorDark ?? '#4ade80',
         customSvgTint: snapshot.config.customSvgTint ?? false,
+        thunderEnabled: snapshot.config.thunderEnabled ?? false,
+        thunderPeakText: snapshot.config.thunderPeakText ?? '梁文峰来袭',
+        thunderLowText: snapshot.config.thunderLowText ?? '梁文谷回归',
         highAutoTheme: snapshot.config.highAutoTheme,
         lowAutoTheme: snapshot.config.lowAutoTheme,
         scheduleSource: snapshot.config.scheduleSource,
@@ -862,6 +903,9 @@ window.__ModuleLoader__.load({
         highColorDark: draft.highColorDark,
         lowColorDark: draft.lowColorDark,
         customSvgTint: draft.customSvgTint,
+        thunderEnabled: draft.thunderEnabled,
+        thunderPeakText: draft.thunderPeakText,
+        thunderLowText: draft.thunderLowText,
         highAutoTheme: draft.highAutoTheme,
         lowAutoTheme: draft.lowAutoTheme,
         scheduleSource: draft.scheduleSource,
@@ -1036,6 +1080,247 @@ window.__ModuleLoader__.load({
         return () => window.clearInterval(timer)
       }, [interval])
       return now
+    }
+
+    function useViewportSize() {
+      const read = () => (typeof window === 'undefined'
+        ? { width: 1600, height: 1000 }
+        : { width: window.innerWidth || 1600, height: window.innerHeight || 1000 })
+      const [size, setSize] = React.useState(read)
+      React.useEffect(() => {
+        const onResize = () => setSize(read())
+        window.addEventListener('resize', onResize)
+        return () => window.removeEventListener('resize', onResize)
+      }, [])
+      return size
+    }
+
+    function layoutThunderText(text, width, height) {
+      const safeWidth = Math.max(320, Number(width) || 1600)
+      const safeHeight = Math.max(240, Number(height) || 1000)
+      const fontStack = '"Arial Black", Arial, "PingFang SC", "Microsoft YaHei", sans-serif'
+      const source = String(text ?? '').trim() || ' '
+      const canvas = typeof document === 'undefined' ? null : document.createElement('canvas')
+      const context = canvas?.getContext?.('2d') ?? null
+      const segments = (() => {
+        try {
+          if (typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function') {
+            return Array.from(new Intl.Segmenter('zh', { granularity: 'word' }).segment(source), part => part.segment)
+          }
+        } catch {
+          // Fall through to per-character wrapping.
+        }
+        return Array.from(source)
+      })()
+      const maxWidth = safeWidth * 0.84
+      const wrap = fontSize => {
+        const letterSpacing = fontSize * 0.02
+        if (context !== null) context.font = `900 ${fontSize}px ${fontStack}`
+        const measure = value => {
+          const characters = Array.from(value).length
+          if (context !== null) return context.measureText(value).width + characters * letterSpacing
+          return Array.from(value).reduce((total, character) => {
+            const code = character.codePointAt(0) ?? 0
+            return total + (code >= 0x2e80 ? fontSize : fontSize * 0.58)
+          }, 0) + characters * letterSpacing
+        }
+        const lines = []
+        let current = ''
+        let currentWidth = 0
+        const push = () => {
+          const value = current.trim()
+          if (value.length > 0) lines.push(value)
+          current = ''
+          currentWidth = 0
+        }
+        for (const segment of segments) {
+          if (/^\s+$/.test(segment)) {
+            if (current.trim().length > 0) {
+              current += ' '
+              currentWidth += measure(' ')
+            }
+            continue
+          }
+          const pieces = measure(segment) > maxWidth ? Array.from(segment) : [segment]
+          for (const piece of pieces) {
+            const pieceWidth = measure(piece)
+            if (current.trim().length > 0 && currentWidth + pieceWidth > maxWidth) push()
+            if (pieceWidth > maxWidth && current.trim().length === 0) {
+              lines.push(piece)
+              continue
+            }
+            current += piece
+            currentWidth += pieceWidth
+          }
+        }
+        push()
+        return lines.length > 0 ? lines : [source]
+      }
+      let fontSize = Math.min(220, Math.max(48, Math.min(safeWidth * 0.14, safeHeight * 0.22)))
+      for (let attempt = 0; attempt < 18; attempt += 1) {
+        const lines = wrap(fontSize)
+        const lineHeight = fontSize * 1.02
+        if (lines.length * lineHeight <= safeHeight * 0.68 || fontSize <= 48) {
+          return { fontSize, lineHeight, lines }
+        }
+        fontSize *= 0.88
+      }
+      const lines = wrap(48)
+      return { fontSize: 48, lineHeight: 48 * 1.02, lines }
+    }
+
+    function ThunderOverlay({ api }) {
+      const storeState = useStore(api.store)
+      const t = useT(api)
+      const scheme = useColorScheme(api)
+      const nowMs = useClock(5000)
+      const viewport = useViewportSize()
+      const snapshot = storeState.snapshot
+      const [event, setEvent] = React.useState(null)
+      const eventId = React.useRef(0)
+      const lastPeak = React.useRef(null)
+      const enabled = snapshot?.config.thunderEnabled === true
+      const peakText = (typeof snapshot?.config.thunderPeakText === 'string' && snapshot.config.thunderPeakText.trim().length > 0)
+        ? snapshot.config.thunderPeakText.trim()
+        : '梁文峰来袭'
+      const lowText = (typeof snapshot?.config.thunderLowText === 'string' && snapshot.config.thunderLowText.trim().length > 0)
+        ? snapshot.config.thunderLowText.trim()
+        : '梁文谷回归'
+      const show = React.useCallback((text, nextPeak) => {
+        if (typeof text !== 'string' || text.trim().length === 0) return
+        eventId.current += 1
+        setEvent({ id: eventId.current, text: text.trim(), nextPeak: nextPeak === true })
+      }, [])
+      const peak = snapshot === null ? null : computePeak(snapshot, new Date(nowMs))
+      const next = snapshot === null ? null : nextStateTransition(snapshot, nowMs)
+
+      React.useEffect(() => {
+        if (snapshot === null || peak === null) return
+        if (lastPeak.current === null) {
+          lastPeak.current = peak
+          return
+        }
+        if (lastPeak.current === peak) return
+        lastPeak.current = peak
+        if (!enabled) return
+        show(peak ? peakText : lowText, peak)
+      }, [snapshot, peak, enabled, peakText, lowText, show])
+
+      React.useEffect(() => {
+        if (snapshot === null || !enabled || next === null) return undefined
+        const delay = next.at - Date.now() + 80
+        if (delay < 0 || delay > 0x7fffffff) return undefined
+        const timer = window.setTimeout(() => {
+          const current = computePeak(snapshot, new Date())
+          if (current !== next.nextPeak) return
+          if (lastPeak.current === current) return
+          lastPeak.current = current
+          show(current ? peakText : lowText, current)
+        }, delay)
+        return () => window.clearTimeout(timer)
+      }, [snapshot, enabled, next?.at, next?.nextPeak, peakText, lowText, show])
+
+      React.useEffect(() => {
+        if (!enabled) setEvent(null)
+      }, [enabled])
+
+      React.useEffect(() => {
+        if (event === null) return undefined
+        const dismiss = () => setEvent(null)
+        const onKey = keyEvent => {
+          if (keyEvent.key === 'Escape') dismiss()
+        }
+        document.addEventListener('pointerdown', dismiss, true)
+        document.addEventListener('keydown', onKey, true)
+        const timer = window.setTimeout(dismiss, THUNDER_MS)
+        return () => {
+          window.clearTimeout(timer)
+          document.removeEventListener('pointerdown', dismiss, true)
+          document.removeEventListener('keydown', onKey, true)
+        }
+      }, [event?.id])
+
+      React.useEffect(() => {
+        const onPreview = previewEvent => {
+          const detail = previewEvent.detail ?? {}
+          const text = typeof detail.text === 'string' && detail.text.trim().length > 0
+            ? detail.text
+            : (detail.nextPeak === true ? peakText : lowText)
+          show(text, detail.nextPeak === true)
+        }
+        window.addEventListener(THUNDER_PREVIEW_EVENT, onPreview)
+        return () => window.removeEventListener(THUNDER_PREVIEW_EVENT, onPreview)
+      }, [enabled, peakText, lowText, show])
+
+      if (event === null) return h('style', { key: 'lt-thunder-style' }, CSS)
+      const layout = layoutThunderText(event.text, viewport.width, viewport.height)
+      const fill = scheme === 'dark' ? '#ffffff' : '#000000'
+      const totalHeight = layout.lines.length * layout.lineHeight
+      const firstCenter = viewport.height * 0.52 - totalHeight / 2 + layout.lineHeight / 2
+      return createPortal(h(React.Fragment, null,
+        h('style', { key: 'lt-thunder-style' }, CSS),
+        h('div', {
+          key: event.id,
+          className: 'lt-thunder',
+          'data-scheme': scheme,
+          'aria-hidden': 'true',
+        },
+        h('svg', {
+          className: 'lt-thunder__svg',
+          viewBox: `0 0 ${viewport.width} ${viewport.height}`,
+          preserveAspectRatio: 'none',
+          'aria-hidden': 'true',
+        },
+        h('defs', null,
+          h('linearGradient', {
+            id: 'lt-thunder-stroke',
+            gradientUnits: 'userSpaceOnUse',
+            x1: 0,
+            y1: 0,
+            x2: viewport.width,
+            y2: viewport.height,
+          },
+          h('stop', { offset: '0%', stopColor: 'var(--dsw-alias-brand-primary, #4d6bfe)', stopOpacity: 0.3 }),
+          h('stop', { offset: '48%', stopColor: 'var(--dsw-alias-brand-primary, #4d6bfe)', stopOpacity: 1 }),
+          h('stop', { offset: '100%', stopColor: 'var(--dsw-alias-brand-primary, #4d6bfe)', stopOpacity: 0.5 })),
+          h('filter', { id: 'lt-thunder-shadow', x: '-20%', y: '-20%', width: '140%', height: '140%' },
+            h('feDropShadow', { dx: 0, dy: 4, stdDeviation: 12, floodColor: '#000000', floodOpacity: 0.35 }))),
+        h('text', {
+          className: 'lt-thunder__kicker',
+          x: viewport.width / 2,
+          y: viewport.height * 0.16,
+          fill,
+          opacity: 0.7,
+          textAnchor: 'middle',
+          fontSize: Math.max(12, Math.min(24, viewport.width * 0.009)),
+          letterSpacing: '0.22em',
+        }, t('thunderKicker')),
+        h('g', { className: 'lt-thunder__words', filter: 'url(#lt-thunder-shadow)' },
+          layout.lines.map((line, index) => h('text', {
+            key: index,
+            className: 'lt-thunder__word',
+            x: viewport.width / 2,
+            y: firstCenter + index * layout.lineHeight,
+            fill,
+            stroke: 'url(#lt-thunder-stroke)',
+            strokeWidth: Math.max(2.5, layout.fontSize * 0.035),
+            paintOrder: 'stroke fill',
+            strokeLinejoin: 'round',
+            textAnchor: 'middle',
+            dominantBaseline: 'middle',
+            fontSize: layout.fontSize,
+            letterSpacing: layout.fontSize * 0.02,
+          }, line))),
+        h('text', {
+          className: 'lt-thunder__caption',
+          x: viewport.width / 2,
+          y: viewport.height * 0.87,
+          fill,
+          opacity: 0.65,
+          textAnchor: 'middle',
+          fontSize: Math.max(11, Math.min(18, viewport.width * 0.008)),
+          letterSpacing: '0.18em',
+        }, t(event.nextPeak ? 'peakLabel' : 'lowLabel'))))), document.body)
     }
 
     function TrendIcon({ up, size = 14 }) {
@@ -2041,6 +2326,9 @@ window.__ModuleLoader__.load({
           highColorDark: source.highColorDark,
           lowColorDark: source.lowColorDark,
           customSvgTint: source.customSvgTint,
+          thunderEnabled: source.thunderEnabled,
+          thunderPeakText: source.thunderPeakText,
+          thunderLowText: source.thunderLowText,
           highAutoTheme: source.highAutoTheme,
           lowAutoTheme: source.lowAutoTheme,
           scheduleSource: source.scheduleSource,
@@ -2150,6 +2438,12 @@ window.__ModuleLoader__.load({
         } finally {
           setUpdateBusy(null)
         }
+      }
+
+      const previewThunder = peak => {
+        const fallback = peak ? '梁文峰来袭' : '梁文谷回归'
+        const text = (peak ? draft.thunderPeakText : draft.thunderLowText).trim() || fallback
+        window.dispatchEvent(new CustomEvent(THUNDER_PREVIEW_EVENT, { detail: { text, nextPeak: peak } }))
       }
 
       const save = async () => {
@@ -2409,6 +2703,55 @@ window.__ModuleLoader__.load({
           h('section', { className: 'lt-card' },
             h('div', { className: 'lt-card__head' },
               h('div', null,
+                h('h3', { className: 'lt-card__title' }, t('thunderTitle')),
+                h('p', { className: 'lt-card__hint' }, t('thunderHint')))),
+            h('div', { className: 'lt-card__body' },
+              h(ToggleRow, {
+                label: t('thunderEnableLabel'),
+                hint: t('thunderEnableHint'),
+                checked: draft.thunderEnabled,
+                onChange: value => update({ thunderEnabled: value }),
+              }),
+              draft.thunderEnabled
+                ? h(React.Fragment, null,
+                    h('label', { className: 'lt-field' },
+                      h('span', { className: 'lt-field__label' }, t('thunderPeakTextLabel')),
+                      h('input', {
+                        className: 'lt-input',
+                        type: 'text',
+                        maxLength: 40,
+                        value: draft.thunderPeakText,
+                        placeholder: '梁文峰来袭',
+                        onChange: event => update({ thunderPeakText: event.target.value }),
+                      })),
+                    h('label', { className: 'lt-field' },
+                      h('span', { className: 'lt-field__label' }, t('thunderLowTextLabel')),
+                      h('input', {
+                        className: 'lt-input',
+                        type: 'text',
+                        maxLength: 40,
+                        value: draft.thunderLowText,
+                        placeholder: '梁文谷回归',
+                        onChange: event => update({ thunderLowText: event.target.value }),
+                      })),
+                    h('div', { className: 'lt-note' }, t('thunderTextHint')),
+                    h('div', { className: 'lt-note' }, t('thunderStyleHint')),
+                    h('div', { className: 'lt-thunder-actions' },
+                      h('button', {
+                        type: 'button',
+                        className: 'lt-btn lt-btn--quiet',
+                        onClick: () => previewThunder(true),
+                      }, t('thunderPreviewPeak')),
+                      h('button', {
+                        type: 'button',
+                        className: 'lt-btn lt-btn--quiet',
+                        onClick: () => previewThunder(false),
+                      }, t('thunderPreviewLow'))))
+                : null)),
+
+          h('section', { className: 'lt-card' },
+            h('div', { className: 'lt-card__head' },
+              h('div', null,
                 h('h3', { className: 'lt-card__title' }, t('iconsTitle')),
                 h('p', { className: 'lt-card__hint' }, t('iconsHint')))),
             h('div', { className: 'lt-card__body' },
@@ -2562,6 +2905,7 @@ window.__ModuleLoader__.load({
         const TitlebarBadge = props => h(Badge, { ...props, api, variant: 'titlebar' })
         const Page = props => h(SettingsPage, { ...props, api })
         const Icon = props => h(SettingsIcon, props)
+        const Thunder = props => h(ThunderOverlay, { ...props, api })
 
         ctx.slots.inject('sidebar.footer.action', () => ctx.slots.register({
           name: 'sidebar.footer.action',
@@ -2574,6 +2918,12 @@ window.__ModuleLoader__.load({
           id: 'liang-time',
           order: 20,
         }, TitlebarBadge))
+
+        ctx.slots.inject('shell.overlay', () => ctx.slots.register({
+          name: 'shell.overlay',
+          id: 'liang-time-thunder',
+          order: 40,
+        }, Thunder))
 
         ctx.slots.inject('settings.section', () => ctx.slots.register({
           name: 'settings.section',
